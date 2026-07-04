@@ -63,6 +63,12 @@ See [LICENSE](LICENSE) for the full license text.
 
 ## FAQ
 
+### Does MSEdgeRedirect support languages other than English?
+
+MSEdgeRedirect's dialogs, MsgBoxes, and Installer/Settings UI are translatable. A German (Germany) translation ships with the app and is used automatically when Windows' display language is German - no configuration needed.
+
+To add or update a translation, drop a `<LangID>.lang` file (see [`Langs/1031.lang`](Langs/1031.lang) for the German reference) into `%LocalAppData%\MSEdgeRedirect\Langs\`, where `<LangID>` is the numeric [Windows Language Identifier](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/a9eac961-e77d-41a6-90a5-ce1a8b0cdb9c) for the target language (e.g. `1031` for German - Germany). The file is a UTF-16 (Unicode) INI file with a single `[Strings]` section mapping the original English text to its translation.
+
 ### MSEdgeRedirect isn't listed in the "How do you want to open this?" Menu?
 
 Select the **Featured** Microsoft Edge. MSEdgeRedirect will still properly function.

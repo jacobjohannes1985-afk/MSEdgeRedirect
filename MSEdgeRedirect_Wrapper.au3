@@ -73,7 +73,7 @@ Func RunInstall(ByRef $aConfig, ByRef $aSettings, $bSilent = False)
 			If Not $bSilent Then
 				MsgBox($MB_ICONERROR + $MB_OK, _
 					"[CRITICAL]", _
-					"Unable to copy application to " & $sDrive & "'\Program Files\MSEdgeRedirect\MSEdgeRedirect.exe'")
+					_Translate($aMUI[1], "Unable to copy application to") & " " & $sDrive & "'\Program Files\MSEdgeRedirect\MSEdgeRedirect.exe'")
 			EndIf
 			Exit 29 ; ERROR_WRITE_FAULT
 		EndIf
@@ -84,7 +84,7 @@ Func RunInstall(ByRef $aConfig, ByRef $aSettings, $bSilent = False)
 			If Not $bSilent Then
 				MsgBox($MB_ICONERROR + $MB_OK, _
 					"[CRITICAL]", _
-					"Unable to copy application to '" & @LocalAppDataDir & "\MSEdgeRedirect\MSEdgeRedirect.exe'")
+					_Translate($aMUI[1], "Unable to copy application to") & " '" & @LocalAppDataDir & "\MSEdgeRedirect\MSEdgeRedirect.exe'")
 			EndIf
 			Exit 29 ; ERROR_WRITE_FAULT
 		EndIf
@@ -102,8 +102,8 @@ Func RunPDFCheck($bSilent = False)
 	If StringRegExp(RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.pdf\UserChoice", "ProgId"), "(?i)(ms|microsoft)edge.*") Then
 		If Not $bSilent Then
 			MsgBox($MB_ICONERROR+$MB_OK, _
-				"Edge Set As Default PDF Handler", _
-				"You must set a different Default PDF Handler to use this feature!")
+				_Translate($aMUI[1], "Edge Set As Default PDF Handler"), _
+				_Translate($aMUI[1], "You must set a different Default PDF Handler to use this feature!"))
 		EndIf
 		Return False
 	EndIf
@@ -391,8 +391,8 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 
 		If StringInStr($bUpdate, "HKLM") And Not $bIsAdmin And Not @Compiled Then
 			MsgBox($MB_ICONERROR+$MB_OK, _
-				"Admin Required", _
-				"Unable to update an Admin Install without Admin Rights!")
+				_Translate($aMUI[1], "Admin Required"), _
+				_Translate($aMUI[1], "Unable to update an Admin Install without Admin Rights!"))
 			FileWrite($hLogs[$AppFailures], _NowCalc() & " - " & "Non Admin Update Attempt on Admin Install. EXITING!" & @CRLF)
 			For $iLoop = 0 To UBound($hLogs) - 1
 				FileClose($hLogs[$iLoop])
@@ -403,7 +403,7 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 		; Disable Scaling
 		If @OSVersion = 'WIN_10' or 'WIN_11' Then DllCall(@SystemDir & "\User32.dll", "bool", "SetProcessDpiAwarenessContext", "HWND", "DPI_AWARENESS_CONTEXT" - 1)
 
-		Local $hInstallGUI = GUICreate("MSEdgeRedirect " & $sVersion & " Setup", 640, 480)
+		Local $hInstallGUI = GUICreate("MSEdgeRedirect " & $sVersion & " " & _Translate($aMUI[1], "Setup"), 640, 480)
 		GUICtrlCreateLabel("", 0, 0, 180, 420)
 		GUICtrlSetBkColor(-1, 0x00A4EF)
 
@@ -414,29 +414,29 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 			_SetBkIcon(-1, "", 0x00A4EF, @ScriptDir & "\assets\MSEdgeRedirect.ico", -1, 128, 128)
 		EndIf
 
-		Local $hHelp = GUICtrlCreateButton("Help", 20, 435, 90, 30)
+		Local $hHelp = GUICtrlCreateButton(_Translate($aMUI[1], "Help"), 20, 435, 90, 30)
 
-		Local $hBack = GUICtrlCreateButton("< Back", 330, 435, 90, 30)
+		Local $hBack = GUICtrlCreateButton(_Translate($aMUI[1], "< Back"), 330, 435, 90, 30)
 		GUICtrlSetState(-1, $GUI_DISABLE)
-		Local $hNext = GUICtrlCreateButton("Next >", 420, 435, 90, 30)
+		Local $hNext = GUICtrlCreateButton(_Translate($aMUI[1], "Next >"), 420, 435, 90, 30)
 		Select
-			Case $iPage = $hLicense 
+			Case $iPage = $hLicense
 				GUICtrlSetState(-1, $GUI_DISABLE)
 			Case $iPage = $hSettings And $bResumed
 				If $bUpdate Then
-					GUICtrlSetData(-1, "Update")
+					GUICtrlSetData(-1, _Translate($aMUI[1], "Update"))
 				Else
-					GUICtrlSetData(-1, "Install")
+					GUICtrlSetData(-1, _Translate($aMUI[1], "Install"))
 				EndIf
 			Case $iPage = $hLicense
 				ContinueCase
-			Case $iPage = $hCountry 
+			Case $iPage = $hCountry
 				GUICtrlSetState(-1, $GUI_DISABLE)
-				ContinueCase	
+				ContinueCase
 			Case $iPage = $hSettings
-				GUICtrlSetData(-1, "Save")
+				GUICtrlSetData(-1, _Translate($aMUI[1], "Save"))
 		EndSelect
-		Local $hCancel = GUICtrlCreateButton("Cancel", 530, 435, 90, 30)
+		Local $hCancel = GUICtrlCreateButton(_Translate($aMUI[1], "Cancel"), 530, 435, 90, 30)
 
 		#Region License Page
 		$aPages[$hLicense] = GUICreate("", 460, 420, 180, 0, $WS_POPUP, $WS_EX_MDICHILD, $hInstallGUI)
@@ -444,17 +444,17 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 		FileInstall("./LICENSE", @LocalAppDataDir & "\MSEdgeRedirect\License.txt")
 
 		If $bUpdate Then
-			GUICtrlCreateLabel("Please read the following License. You must accept the terms of the license before continuing with the upgrade.", 20, 20, 420, 40)
+			GUICtrlCreateLabel(_Translate($aMUI[1], "Please read the following License. You must accept the terms of the license before continuing with the upgrade."), 20, 20, 420, 40)
 		Else
-			GUICtrlCreateLabel("Please read the following License. You must accept the terms of the license before continuing with the installation.", 20, 20, 420, 40)
+			GUICtrlCreateLabel(_Translate($aMUI[1], "Please read the following License. You must accept the terms of the license before continuing with the installation."), 20, 20, 420, 40)
 		EndIf
 
-		GUICtrlCreateEdit("TL;DR: It's FOSS, you can edit it, repackage it, eat it (not recommended), or throw it at your neighbor Steve (depends on the Steve), but changes to it must be LGPL v3 too." & _
+		GUICtrlCreateEdit(_Translate($aMUI[1], "TL;DR: It's FOSS, you can edit it, repackage it, eat it (not recommended), or throw it at your neighbor Steve (depends on the Steve), but changes to it must be LGPL v3 too.") & _
 			@CRLF & @CRLF & _
 			FileRead(@LocalAppDataDir & "\MSEdgeRedirect\License.txt"), 20, 60, 420, 280, $ES_READONLY + $WS_VSCROLL)
 
-		Local $hAgree = GUICtrlCreateRadio("I accept this license", 20, 350, 420, 20)
-		Local $hDisagree = GUICtrlCreateRadio("I don't accept this license", 20, 370, 420, 20)
+		Local $hAgree = GUICtrlCreateRadio(_Translate($aMUI[1], "I accept this license"), 20, 350, 420, 20)
+		Local $hDisagree = GUICtrlCreateRadio(_Translate($aMUI[1], "I don't accept this license"), 20, 370, 420, 20)
 		GUICtrlSetState(-1, $GUI_CHECKED)
 
 		GUISwitch($hInstallGUI)
@@ -464,52 +464,52 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 		$aPages[$hMode] = GUICreate("", 460, 420, 180, 0, $WS_POPUP, $WS_EX_MDICHILD, $hInstallGUI)
 		GUISetBkColor(0xFFFFFF)
 		If $bUpdate Then
-			GUICtrlCreateLabel("MSEdgeRedirect " & $sVersion & " Update", 20, 10, 420, 30)
+			GUICtrlCreateLabel("MSEdgeRedirect " & $sVersion & " " & _Translate($aMUI[1], "Update"), 20, 10, 420, 30)
 			GUICtrlSetFont(-1, 20, $FW_BOLD, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 ;			GUICtrlCreateLabel("Click Next to continue the Update of MSEdgeRedirect after customizing your preferred mode", 20, 40, 420, 40)
 ;			GUICtrlSetFont(-1, 10, $FW_NORMAL, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 		Else
-			GUICtrlCreateLabel("Install MSEdgeRedirect " & $sVersion, 20, 10, 420, 30)
+			GUICtrlCreateLabel(_Translate($aMUI[1], "Install MSEdgeRedirect") & " " & $sVersion, 20, 10, 420, 30)
 			GUICtrlSetFont(-1, 20, $FW_BOLD, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 ;			GUICtrlCreateLabel("Click Next to continue the Install of MSEdgeRedirect after customizing your preferred mode", 20, 40, 420, 40)
 ;			GUICtrlSetFont(-1, 10, $FW_NORMAL, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 		EndIf
 
-		GUICtrlCreateGroup("Mode", 20, 60, 420, 340)
+		GUICtrlCreateGroup(_Translate($aMUI[1], "Mode"), 20, 60, 420, 340)
 			GUICtrlCreateIcon("imageres.dll", 78, 30, 80, 16, 16)
-			Local $hEurope = GUICtrlCreateRadio("Europe Mode" & @CRLF & _
+			Local $hEurope = GUICtrlCreateRadio(_Translate($aMUI[1], "Europe Mode") & @CRLF & _
 				@CRLF & _
-				"System Wide Change using a Native Windows Feature" & @CRLF & _
+				_Translate($aMUI[1], "System Wide Change using a Native Windows Feature") & @CRLF & _
 				@CRLF & _
-				"MSEdgeRedirect DOES NOT INSTALL. Locale and Settings changes are made to set Windows 'in EU' and respect the default browser.", _
+				_Translate($aMUI[1], "MSEdgeRedirect DOES NOT INSTALL. Locale and Settings changes are made to set Windows 'in EU' and respect the default browser."), _
 				50, 80, 380, 80, $BS_TOP+$BS_MULTILINE)
 
 			If (@OSVersion = "WIN_11" And @OSBuild < 22621) Or (@OSVersion = "WIN_10" AND @OSBuild < 19045) Then GUICtrlSetState(-1, $GUI_DISABLE)
 
 			GUICtrlCreateLabel("", 50, 165, 380, 1, $SS_SUNKEN)
 
-			Local $hService = GUICtrlCreateRadio("Service Mode" & @CRLF & _
+			Local $hService = GUICtrlCreateRadio(_Translate($aMUI[1], "Service Mode") & @CRLF & _
 				@CRLF & _
-				"Adminless, Less Intrusive, Single User Install" & @CRLF & _
+				_Translate($aMUI[1], "Adminless, Less Intrusive, Single User Install") & @CRLF & _
 				@CRLF & _
-				"MSEdgeRedirect stays running in the background. Detected Edge data is redirected to your default browser. Uses 1-10% CPU depending on System.", _
+				_Translate($aMUI[1], "MSEdgeRedirect stays running in the background. Detected Edge data is redirected to your default browser. Uses 1-10% CPU depending on System."), _
 				50, 175, 380, 80, $BS_TOP+$BS_MULTILINE)
 			If Not $bIsAdmin Then GUICtrlSetState(-1, $GUI_CHECKED)
 
 			GUICtrlCreateLabel("", 50, 260, 380, 1, $SS_SUNKEN)
 
 			GUICtrlCreateIcon("imageres.dll", 78, 30, 270, 16, 16)
-			Local $hActive = GUICtrlCreateRadio("Active Mode - RECOMMENDED" & @CRLF & _
+			Local $hActive = GUICtrlCreateRadio(_Translate($aMUI[1], "Active Mode - RECOMMENDED") & @CRLF & _
 				@CRLF & _
-				"Best Performing, System Wide, Customizable, and Compatible Install" & @CRLF & _
+				_Translate($aMUI[1], "Best Performing, System Wide, Customizable, and Compatible Install") & @CRLF & _
 				@CRLF & _
-				"MSEdgeRedirect is ran instead of Edge, similarly to the old EdgeDeflector app. Does not run in background. Compatible with AveYo's Edge Removal Tool.", _
+				_Translate($aMUI[1], "MSEdgeRedirect is ran instead of Edge, similarly to the old EdgeDeflector app. Does not run in background. Compatible with AveYo's Edge Removal Tool."), _
 				50, 270, 380, 80, $BS_TOP+$BS_MULTILINE)
 			If $bIsAdmin Then GUICtrlSetState(-1, $GUI_CHECKED)
 
 			GUICtrlCreateLabel("", 50, 355, 380, 1, $SS_SUNKEN)
 
-			Local $hOthers = GUICtrlCreateRadio("Show Me MSEdgeRedirect Alternatives", _
+			Local $hOthers = GUICtrlCreateRadio(_Translate($aMUI[1], "Show Me MSEdgeRedirect Alternatives"), _
 				50, 365, 380, 20, $BS_TOP)
 
 		GUISwitch($hInstallGUI)
@@ -520,23 +520,23 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 		GUISetBkColor(0xFFFFFF)
 
 		If $bUpdate Then
-			GUICtrlCreateLabel("MSEdgeRedirect " & $sVersion & " Update", 20, 10, 420, 30)
+			GUICtrlCreateLabel("MSEdgeRedirect " & $sVersion & " " & _Translate($aMUI[1], "Update"), 20, 10, 420, 30)
 			GUICtrlSetFont(-1, 20, $FW_BOLD, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 ;			GUICtrlCreateLabel("Click Install to continue the Update of MSEdgeRedirect after customizing your preferred settings", 20, 40, 420, 40)
 ;			GUICtrlSetFont(-1, 10, $FW_NORMAL, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 		Else
-			GUICtrlCreateLabel("Install MSEdgeRedirect " & $sVersion, 20, 10, 420, 30)
+			GUICtrlCreateLabel(_Translate($aMUI[1], "Install MSEdgeRedirect") & " " & $sVersion, 20, 10, 420, 30)
 			GUICtrlSetFont(-1, 20, $FW_BOLD, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 ;			GUICtrlCreateLabel("Click Install to continue the Install of MSEdgeRedirect after customizing your preferred settings", 20, 40, 420, 40)
 ;			GUICtrlSetFont(-1, 10, $FW_NORMAL, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 		EndIf
 
-		GUICtrlCreateGroup("Active Mode Options", 20, 60, 420, 70)
+		GUICtrlCreateGroup(_Translate($aMUI[1], "Active Mode Options"), 20, 60, 420, 70)
 			$hChannels[0] = GUICtrlCreateCheckbox("Edge Stable", 50, 80, 95, 20)
 			$hChannels[1] = GUICtrlCreateCheckbox("Edge Beta", 145, 80, 95, 20)
 			$hChannels[2] = GUICtrlCreateCheckbox("Edge Dev", 240, 80, 95, 20)
 			$hChannels[3] = GUICtrlCreateCheckbox("Edge Canary", 335, 80, 95, 20)
-			$hChannels[4] = GUICtrlCreateCheckbox("Edge Removed Using AveYo's Edge Remover (Auto Detected)", 50, 100, 380, 20)
+			$hChannels[4] = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Edge Removed Using AveYo's Edge Remover (Auto Detected)"), 50, 100, 380, 20)
 			GUICtrlSetState(-1, $GUI_DISABLE)
 
 			Select
@@ -560,9 +560,9 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 					EndIf
 			EndSelect
 
-		GUICtrlCreateGroup("Service Mode Options", 20, 140, 420, 50)
-			Local $hNoIcon = GUICtrlCreateCheckbox("Hide Service Mode from Tray", 50, 160, 180, 20)
-			Local $hStartup = GUICtrlCreateCheckbox("Start Service Mode With Windows", 240, 160, 180, 20)
+		GUICtrlCreateGroup(_Translate($aMUI[1], "Service Mode Options"), 20, 140, 420, 50)
+			Local $hNoIcon = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Hide Service Mode from Tray"), 50, 160, 180, 20)
+			Local $hStartup = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Start Service Mode With Windows"), 240, 160, 180, 20)
 
 			If $bIsAdmin Then
 				GUICtrlSetState($hStartup, $GUI_DISABLE)
@@ -572,37 +572,37 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 				GUICtrlSetState($hNoIcon, _GetSettingValue("NoApps"))
 			EndIf
 
-		GUICtrlCreateGroup("Additional Redirections", 20, 200, 420, 210)
-			Local $hNoFeed = GUICtrlCreateCheckbox("Bing Discover:", 50, 220, 180, 20)
+		GUICtrlCreateGroup(_Translate($aMUI[1], "Additional Redirections"), 20, 200, 420, 210)
+			Local $hNoFeed = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Bing Discover:"), 50, 220, 180, 20)
 			Local $hFeedSRC = GUICtrlCreateCombo("", 50, 240, 180, 20, $CBS_DROPDOWNLIST+$WS_VSCROLL)
 			GUICtrlSetData(-1, "Ask|Baidu|Custom|Google|Yahoo", "Google")
-			GUICtrlSetState(-1, $GUI_DISABLE)		
-			Local $hSearch = GUICtrlCreateCheckbox("Bing Search:", 50, 265, 180, 20)
+			GUICtrlSetState(-1, $GUI_DISABLE)
+			Local $hSearch = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Bing Search:"), 50, 265, 180, 20)
 			Local $hEngine = GUICtrlCreateCombo("", 50, 285, 180, 20, $CBS_DROPDOWNLIST+$WS_VSCROLL)
 			GUICtrlSetData(-1, "Ask|Baidu|Brave|Custom|DuckDuckGo|Ecosia|Google|Google (No AI)|Sogou|StartPage|Yahoo|Yandex", "Google")
 			GUICtrlSetState(-1, $GUI_DISABLE)
-			Local $hNoNews = GUICtrlCreateCheckbox("MSN News: (ALPHA v2)", 50, 310, 180, 20)
+			Local $hNoNews = GUICtrlCreateCheckbox(_Translate($aMUI[1], "MSN News: (ALPHA v2)"), 50, 310, 180, 20)
 			Local $hNewSRC = GUICtrlCreateCombo("", 50, 330, 180, 20, $CBS_DROPDOWNLIST+$WS_VSCROLL)
 			GUICtrlSetData(-1, "DuckDuckGo|Google", "Google")
 			GUICtrlSetState(-1, $GUI_DISABLE)
-			Local $hNoMSN = GUICtrlCreateCheckbox("MSN Weather:", 50, 355, 180, 20)
+			Local $hNoMSN = GUICtrlCreateCheckbox(_Translate($aMUI[1], "MSN Weather:"), 50, 355, 180, 20)
 			Local $hWeather = GUICtrlCreateCombo("", 50, 375, 180, 20, $CBS_DROPDOWNLIST+$WS_VSCROLL)
 			GUICtrlSetData(-1, "AccuWeather|Custom|Weather.com|Weather.gov|Windy|WUnderground|Ventusky|Yandex", "Weather.com")
 			GUICtrlSetState(-1, $GUI_DISABLE)
-			Local $hNoImgs = GUICtrlCreateCheckbox("Bing Images:", 240, 220, 180, 20)
+			Local $hNoImgs = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Bing Images:"), 240, 220, 180, 20)
 			Local $hImgSRC = GUICtrlCreateCombo("", 240, 240, 180, 20, $CBS_DROPDOWNLIST+$WS_VSCROLL)
 			GUICtrlSetData(-1, "Baidu|Brave|Custom|DuckDuckGo|Ecosia|Google|Sogou|StartPage|Yahoo|Yandex", "Google")
-			GUICtrlSetState(-1, $GUI_DISABLE)		
-			Local $hNoPDFs = GUICtrlCreateCheckbox("PDF Viewer:", 240, 265, 180, 20)
+			GUICtrlSetState(-1, $GUI_DISABLE)
+			Local $hNoPDFs = GUICtrlCreateCheckbox(_Translate($aMUI[1], "PDF Viewer:"), 240, 265, 180, 20)
 			Local $hPDFSrc = GUICtrlCreateCombo("", 240, 285, 180, 20, $CBS_DROPDOWNLIST+$WS_VSCROLL)
 			GUICtrlSetData(-1, "Default|Custom", "Default")
 			GUICtrlSetState(-1, $GUI_DISABLE)
-			Local $hNoPilot = GUICtrlCreateCheckbox("Disable Windows CoPilot", 240, 305, 180, 20)
+			Local $hNoPilot = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Disable Windows CoPilot"), 240, 305, 180, 20)
 			If @OSVersion <> "WIN_11" Then GUICtrlSetState(-1, $GUI_DISABLE)
-			Local $hNoSpotlight = GUICtrlCreateCheckbox("Redirect Windows Spotlight", 240, 325, 180, 20)
-			Local $hNoChat = GUICtrlCreateCheckbox("Redirect Bing Chat", 240, 345, 180, 20)
+			Local $hNoSpotlight = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Redirect Windows Spotlight"), 240, 325, 180, 20)
+			Local $hNoChat = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Redirect Bing Chat"), 240, 345, 180, 20)
 			If @OSVersion <> "WIN_11" Then GUICtrlSetState(-1, $GUI_DISABLE)
-			Local $hNoApps = GUICtrlCreateCheckbox("Redirect Windows Store 'Apps'", 240, 365, 180, 20)
+			Local $hNoApps = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Redirect Windows Store 'Apps'"), 240, 365, 180, 20)
 
 		If $bUpdate Then
 			GUICtrlSetState($hNoApps, _GetSettingValue("NoApps"))
@@ -658,18 +658,18 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 		GUISetBkColor(0xFFFFFF)
 
 		If $bUpdate Then
-			GUICtrlCreateLabel("Updated Successfully", 20, 10, 420, 30)
+			GUICtrlCreateLabel(_Translate($aMUI[1], "Updated Successfully"), 20, 10, 420, 30)
 			GUICtrlSetFont(-1, 20, $FW_BOLD, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 		Else
-			GUICtrlCreateLabel("Installed Successfully", 20, 10, 420, 30)
+			GUICtrlCreateLabel(_Translate($aMUI[1], "Installed Successfully"), 20, 10, 420, 30)
 			GUICtrlSetFont(-1, 20, $FW_BOLD, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 		EndIf
 
-		Local $hLaunch = GUICtrlCreateCheckbox("Launch Service Mode Now", 20, 200, 190, 20)
-		Local $hAppLnk = GUICtrlCreateCheckbox("Create Start Menu Shortcuts", 20, 220, 190, 20)
+		Local $hLaunch = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Launch Service Mode Now"), 20, 200, 190, 20)
+		Local $hAppLnk = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Create Start Menu Shortcuts"), 20, 220, 190, 20)
 		GUICtrlSetState(-1, $GUI_CHECKED)
-		Local $hDonate = GUICtrlCreateCheckbox("Donate to the Project via PayPal", 20, 240, 190, 20)
-		Local $hHelpUs = GUICtrlCreateCheckbox("Help us get off Google's Blacklist", 20, 260, 190, 20)
+		Local $hDonate = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Donate to the Project via PayPal"), 20, 240, 190, 20)
+		Local $hHelpUs = GUICtrlCreateCheckbox(_Translate($aMUI[1], "Help us get off Google's Blacklist"), 20, 260, 190, 20)
 
 		GUISwitch($hInstallGUI)
 		#EndRegion
@@ -678,13 +678,13 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 		$aPages[$hCountry] = GUICreate("", 460, 420, 180, 0, $WS_POPUP, $WS_EX_MDICHILD, $hInstallGUI)
 		GUISetBkColor(0xFFFFFF)
 
-		GUICtrlCreateLabel("Configure European Country", 20, 10, 420, 30)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Configure European Country"), 20, 10, 420, 30)
 		GUICtrlSetFont(-1, 20, $FW_BOLD, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 
-		GUICtrlCreateLabel("You may need to enable this via ViveTool (IDs: 43699941, 44353396)!", 20, 40, 420, 40)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "You may need to enable this via ViveTool (IDs: 43699941, 44353396)!"), 20, 40, 420, 40)
 		GUICtrlSetFont(-1, 10, $FW_NORMAL, $GUI_FONTNORMAL, "", $CLEARTYPE_QUALITY)
 
-		GUICtrlCreateGroup("Current Values", 20, 70, 210, 145)
+		GUICtrlCreateGroup(_Translate($aMUI[1], "Current Values"), 20, 70, 210, 145)
 
 		Local $aNations[3] = [RegRead("HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\DeviceRegion", "DeviceRegion"), _
 								RegRead("HKEY_USERS\.DEFAULT\Control Panel\International\Geo", "Nation"), _ 
@@ -695,17 +695,17 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 
 		FileWrite($hLogs[$Install], _NowCalc() & " - " & "Read Pre-European Install Values of: " & _ArrayToString($aNations) & " & " & _ArrayToString($aIDs) & @CRLF)
 
-		GUICtrlCreateLabel("Machine Region:", 30, 90, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Machine Region:"), 30, 90, 95, 20)
 			$aOld[0] = GUICtrlCreateLabel($aNations[0], 125, 90, 95, 20, $SS_RIGHT)
-		GUICtrlCreateLabel("Default Region ID:", 30, 110, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Default Region ID:"), 30, 110, 95, 20)
 			$aOld[1] = GUICtrlCreateLabel($aIDs[0], 125, 110, 95, 20, $SS_RIGHT)
-		GUICtrlCreateLabel("Default Region:", 30, 130, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Default Region:"), 30, 130, 95, 20)
 			$aOld[2] = GUICtrlCreateLabel($aNations[1], 125, 130, 95, 20, $SS_RIGHT)
-		GUICtrlCreateLabel("User Region ID:", 30, 150, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "User Region ID:"), 30, 150, 95, 20)
 			$aOld[3] = GUICtrlCreateLabel($aIDs[1], 125, 150, 95, 20, $SS_RIGHT)
-		GUICtrlCreateLabel("User Region:", 30, 170, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "User Region:"), 30, 170, 95, 20)
 			$aOld[4] = GUICtrlCreateLabel($aNations[2], 125, 170, 95, 20, $SS_RIGHT)
-		GUICtrlCreateLabel("Is ID in ISRPS.json:", 30, 190, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Is ID in ISRPS.json:"), 30, 190, 95, 20)
 			$aOld[5] = GUICtrlCreateLabel("", 125, 190, 95, 20, $SS_RIGHT)
 				
 			Local $sTemp = ""
@@ -716,33 +716,33 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 		
 			GUICtrlSetData(-1, $sTemp)
 
-		GUICtrlCreateGroup("New Values", 230, 70, 210, 145)
+		GUICtrlCreateGroup(_Translate($aMUI[1], "New Values"), 230, 70, 210, 145)
 		
 		Local $aNew[6]
 
-		GUICtrlCreateLabel("Machine Region:", 240, 90, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Machine Region:"), 240, 90, 95, 20)
 			$aNew[0] = GUICtrlCreateLabel("", 335, 90, 95, 20, $SS_RIGHT)
-		GUICtrlCreateLabel("Default Region ID:", 240, 110, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Default Region ID:"), 240, 110, 95, 20)
 			$aNew[1] = GUICtrlCreateLabel("", 335, 110, 95, 20, $SS_RIGHT)
-		GUICtrlCreateLabel("Default Region:", 240, 130, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Default Region:"), 240, 130, 95, 20)
 			$aNew[2] = GUICtrlCreateLabel("", 335, 130, 95, 20, $SS_RIGHT)
-		GUICtrlCreateLabel("User Region ID:", 240, 150, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "User Region ID:"), 240, 150, 95, 20)
 			$aNew[3] = GUICtrlCreateLabel("", 335, 150, 95, 20, $SS_RIGHT)
-		GUICtrlCreateLabel("User Region:", 240, 170, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "User Region:"), 240, 170, 95, 20)
 			$aNew[4] = GUICtrlCreateLabel("", 335, 170, 95, 20, $SS_RIGHT)
-		GUICtrlCreateLabel("Is ID in ISRPS.json:", 240, 190, 95, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Is ID in ISRPS.json:"), 240, 190, 95, 20)
 			$aNew[5] = GUICtrlCreateLabel("", 335, 190, 95, 20, $SS_RIGHT)
 	
-		GUICtrlCreateGroup("Method Selection", 20, 220, 420, 190)
+		GUICtrlCreateGroup(_Translate($aMUI[1], "Method Selection"), 20, 220, 420, 190)
 
-		GUICtrlCreateLabel("Method 1: Set the PC to be in EEA. Will not be reverted by Windows Update.", 30, 240, 400, 20)
-		GUICtrlCreateLabel("EEA Country:", 30, 265, 200, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Method 1: Set the PC to be in EEA. Will not be reverted by Windows Update."), 30, 240, 400, 20)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "EEA Country:"), 30, 265, 200, 20)
 		Local $hEEA = GUICtrlCreateCombo("", 230, 260, 200, 20, $CBS_DROPDOWNLIST+$WS_VSCROLL)
 		GUICtrlSetData(-1, _ArrayToString($aCountries, "|", -1, -1, "|", 0, 0), "Germany")
-		Local $hSetEEA = GUICtrlCreateButton("Set All to Selected EEA Country", 30, 285, 400, 30)
+		Local $hSetEEA = GUICtrlCreateButton(_Translate($aMUI[1], "Set All to Selected EEA Country"), 30, 285, 400, 30)
 
-		GUICtrlCreateLabel("Method 2: Tell the PC your ID/Nation is in the EEA. This will probably be reverted often via Windows Update. (COMING SOON)", 30, 340, 400, 30)
-		Local $hAddEEA = GUICtrlCreateButton("Add Current Values to ISRPS", 30, 370, 400, 30)
+		GUICtrlCreateLabel(_Translate($aMUI[1], "Method 2: Tell the PC your ID/Nation is in the EEA. This will probably be reverted often via Windows Update. (COMING SOON)"), 30, 340, 400, 30)
+		Local $hAddEEA = GUICtrlCreateButton(_Translate($aMUI[1], "Add Current Values to ISRPS"), 30, 370, 400, 30)
 		GUICtrlSetState(-1, $GUI_DISABLE)
 
 		GUISwitch($hInstallGUI)
@@ -788,12 +788,12 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 							GUICtrlSetState($hBack, $GUI_DISABLE)
 							GUICtrlSetState($hNext, $GUI_ENABLE)
 						Case $hMode
-							GUICtrlSetData($hNext, "Next >")
+							GUICtrlSetData($hNext, _Translate($aMUI[1], "Next >"))
 						Case $hSettings
 							If $bUpdate Then
-								GUICtrlSetData($hNext, "Update")
+								GUICtrlSetData($hNext, _Translate($aMUI[1], "Update"))
 							Else
-								GUICtrlSetData($hNext, "Install")
+								GUICtrlSetData($hNext, _Translate($aMUI[1], "Install"))
 							EndIf
 					EndSwitch
 					GUISetState(@SW_HIDE, $aPages[$iPage])
@@ -822,9 +822,9 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 								
 								EndSelect
 							ElseIf $bUpdate Then
-								GUICtrlSetData($hNext, "Update")
+								GUICtrlSetData($hNext, _Translate($aMUI[1], "Update"))
 							Else
-								GUICtrlSetData($hNext, "Install")
+								GUICtrlSetData($hNext, _Translate($aMUI[1], "Install"))
 							EndIf
 						Case $hFinish
 							If @Compiled Then
@@ -877,7 +877,7 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 									SetIFEORegistry($aChannels)
 								EndIf
 								If $iMode = $hSettings Then Return
-								GUICtrlSetData($hNext, "Finish")
+								GUICtrlSetData($hNext, _Translate($aMUI[1], "Finish"))
 								GUICtrlSetState($hHelp, $GUI_DISABLE)
 								GUICtrlSetState($hBack, $GUI_DISABLE)
 								GUICtrlSetState($hCancel, $GUI_DISABLE)
@@ -906,7 +906,7 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 								RegWrite("HKEY_CURRENT_USER\Control Panel\International\Geo", "Name", "REG_SZ", GUICtrlRead($aNew[3]))
 								RegWrite("HKEY_CURRENT_USER\Control Panel\International\Geo", "Nation", "REG_SZ", GUICtrlRead($aNew[4]))
 							EndIf
-							MsgBox($MB_OK + $MB_ICONINFORMATION + $MB_TOPMOST, "Reboot Required", "A Reboot/Restart is required to Complete the Regional Changes of Europe Mode.")
+							MsgBox($MB_OK + $MB_ICONINFORMATION + $MB_TOPMOST, _Translate($aMUI[1], "Reboot Required"), _Translate($aMUI[1], "A Reboot/Restart is required to Complete the Regional Changes of Europe Mode."))
 							Exit
 					EndSwitch
 					GUISetState(@SW_HIDE, $aPages[$iPage])
@@ -968,7 +968,7 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 					EndIf
 
 				Case $hMsg = $hEngine And GUICtrlRead($hEngine) = "Custom"
-					$sEngine = InputBox("Enter Search Engine URL", "Enter the URL format of the custom Search Engine to use, including the %query% placeholder.", "https://duckduckgo.com/?q=%query%")
+					$sEngine = InputBox(_Translate($aMUI[1], "Enter Search Engine URL"), _Translate($aMUI[1], "Enter the URL format of the custom Search Engine to use, including the %query% placeholder."), "https://duckduckgo.com/?q=%query%")
 					If @error Then GUICtrlSetData($hEngine, "Google")
 
 				Case $hMsg = $hNoFeed
@@ -986,11 +986,11 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 					EndIf
 
 				Case $hMsg = $hFeedSRC And GUICtrlRead($hFeedSRC) = "Custom"
-					$sFeedEng = InputBox("Enter Feed URL", "Enter the URL format of the custom Feed to use.", "https://news.google.com")
+					$sFeedEng = InputBox(_Translate($aMUI[1], "Enter Feed URL"), _Translate($aMUI[1], "Enter the URL format of the custom Feed to use."), "https://news.google.com")
 					If @error Then GUICtrlSetData($hFeedSRC, "Google")
 
 				Case $hMsg = $hImgSRC And GUICtrlRead($hImgSRC) = "Custom"
-					$sImgEng = InputBox("Enter Image Search Engine URL", "Enter the URL format of the custom Image Search Engine to use, including the %query% placeholder.", "https://duckduckgo.com/?ia=images&iax=images&q=%query%")
+					$sImgEng = InputBox(_Translate($aMUI[1], "Enter Image Search Engine URL"), _Translate($aMUI[1], "Enter the URL format of the custom Image Search Engine to use, including the %query% placeholder."), "https://duckduckgo.com/?ia=images&iax=images&q=%query%")
 					If @error Then GUICtrlSetData($hImgSRC, "Google")
 
 				Case $hMsg = $hNoMSN
@@ -1001,7 +1001,7 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 					EndIf
 
 				Case $hMsg = $hWeather And GUICtrlRead($hWeather) = "Custom"
-					$sWeatherEng = InputBox("Enter Weather Engine URL", "Enter the URL format of the custom Weather Engine to use, including the %lat%, %long%, and (optionally) %locale% placeholders.", "https://www.accuweather.com/en/search-locations?query=")
+					$sWeatherEng = InputBox(_Translate($aMUI[1], "Enter Weather Engine URL"), _Translate($aMUI[1], "Enter the URL format of the custom Weather Engine to use, including the %lat%, %long%, and (optionally) %locale% placeholders."), "https://www.accuweather.com/en/search-locations?query=")
 					If @error Then GUICtrlSetData($hImgSRC, "Weather.com")
 
 				Case $hMsg = $hNoNews
@@ -1024,7 +1024,7 @@ Func RunSetup($bUpdate = False, $bSilent = False, $iPage = 0, $hSetupFile = @Scr
 							If Not RunPDFCheck($bSilent) Then SetError(1)
 							$sHandler = "Default"
 						Case "Custom"
-							$sHandler = FileOpenDialog("Select a PDF Handler", @ProgramFilesDir, "Executables (*.exe)", $FD_FILEMUSTEXIST)
+							$sHandler = FileOpenDialog(_Translate($aMUI[1], "Select a PDF Handler"), @ProgramFilesDir, "Executables (*.exe)", $FD_FILEMUSTEXIST)
 					EndSwitch
 					If @error Then
 						GUICtrlSetState($hNoPDFs, $GUI_UNCHECKED)
@@ -1259,6 +1259,10 @@ Func SetupAppdata()
 		Case Else
 			;;;
 	EndSelect
+
+	If Not FileExists(@LocalAppDataDir & "\MSEdgeRedirect\Langs\1031.lang") Then
+		FileInstall("./Langs/1031.lang", @LocalAppDataDir & "\MSEdgeRedirect\Langs\1031.lang") ; German (Germany)
+	EndIf
 EndFunc
 
 ; #FUNCTION# ====================================================================================================================

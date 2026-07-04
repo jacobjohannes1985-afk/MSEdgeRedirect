@@ -142,8 +142,8 @@ Func CheckEdgeIntegrity($sLocation)
 					_Translate($aMUI[1], "The IFEO junctions for MSEdgeRedirect are missing and need to be created. Create Now?"), _
 					0) = $IDYES Then ShellExecuteWait(@ScriptFullPath, "/repair", @ScriptDir, "RunAs")
 				If @error Then MsgBox($MB_ICONERROR+$MB_OK, _
-					"Copy Failed", _
-					"Unable to create the IFEO junction without Admin Rights!")
+					_Translate($aMUI[1], "Copy Failed"), _
+					_Translate($aMUI[1], "Unable to create the IFEO junction without Admin Rights!"))
 			Case Else
 				;;;
 		EndSelect
@@ -218,20 +218,20 @@ Func ProcessCMDLine()
 		Do
 			Switch $CmdLine[1]
 				Case "/?", "/help"
-					MsgBox(0, "Help and Flags", _
+					MsgBox(0, _Translate($aMUI[1], "Help and Flags"), _
 							"MSEdgeRedirect" & @CRLF & _
 							@CRLF & _
-							@TAB & "/admin    " & @TAB & "Attempts to run MSEdgeRedirect as admin" & @CRLF & _
-							@TAB & "/change   " & @TAB & "Reruns Installer" & @CRLF & _
-							@TAB & "/hide     " & @TAB & "Hides the tray icon" & @CRLF & _
-							@TAB & "/force    " & @TAB & "Skips Safety Checks" & @CRLF & _
-							@TAB & "/kill     " & @TAB & "Kills other MSEdgeRedirect processes" & @CRLF & _
-							@TAB & "/portable " & @TAB & "Runs MSEdgeRedirect in portable mode" & @CRLF & _
-							@TAB & "/repair   " & @TAB & "Repairs IFEO directory junctions" & @CRLF & _
-							@TAB & "/settings " & @TAB & "Opens Settings Menu" & @CRLF & _
-							@TAB & "/si       " & @TAB & "Runs a Silent Install" & @CRLF & _
-							@TAB & "/update   " & @TAB & "Downloads the latest RELEASE (default) or DEV build" & @CRLF & _
-							@TAB & "/uninstall" & @TAB & "Uninstalls MSEdgeRedirect" & @CRLF & _
+							@TAB & "/admin    " & @TAB & _Translate($aMUI[1], "Attempts to run MSEdgeRedirect as admin") & @CRLF & _
+							@TAB & "/change   " & @TAB & _Translate($aMUI[1], "Reruns Installer") & @CRLF & _
+							@TAB & "/hide     " & @TAB & _Translate($aMUI[1], "Hides the tray icon") & @CRLF & _
+							@TAB & "/force    " & @TAB & _Translate($aMUI[1], "Skips Safety Checks") & @CRLF & _
+							@TAB & "/kill     " & @TAB & _Translate($aMUI[1], "Kills other MSEdgeRedirect processes") & @CRLF & _
+							@TAB & "/portable " & @TAB & _Translate($aMUI[1], "Runs MSEdgeRedirect in portable mode") & @CRLF & _
+							@TAB & "/repair   " & @TAB & _Translate($aMUI[1], "Repairs IFEO directory junctions") & @CRLF & _
+							@TAB & "/settings " & @TAB & _Translate($aMUI[1], "Opens Settings Menu") & @CRLF & _
+							@TAB & "/si       " & @TAB & _Translate($aMUI[1], "Runs a Silent Install") & @CRLF & _
+							@TAB & "/update   " & @TAB & _Translate($aMUI[1], "Downloads the latest RELEASE (default) or DEV build") & @CRLF & _
+							@TAB & "/uninstall" & @TAB & _Translate($aMUI[1], "Uninstalls MSEdgeRedirect") & @CRLF & _
 							@CRLF & _
 							@CRLF)
 					Exit 0
@@ -248,8 +248,8 @@ Func ProcessCMDLine()
 				Case "/ContinueActive"
 					If Not $bIsAdmin Then
 						MsgBox($MB_ICONERROR+$MB_OK, _
-							"Admin Required", _
-							"Unable to install Active Mode without Admin Rights!")
+							_Translate($aMUI[1], "Admin Required"), _
+							_Translate($aMUI[1], "Unable to install Active Mode without Admin Rights!"))
 						FileWrite($hLogs[$AppFailures], _NowCalc() & " - " & "Active Mode UAC Elevation Attempt Failed!" & @CRLF)
 						Exit
 					Else
@@ -259,16 +259,16 @@ Func ProcessCMDLine()
 					Select
 						Case Not $bIsAdmin
 							MsgBox($MB_ICONERROR+$MB_OK, _
-								"Admin Required", _
-								"Unable to Setup Europe Mode without Admin Rights!")
+								_Translate($aMUI[1], "Admin Required"), _
+								_Translate($aMUI[1], "Unable to Setup Europe Mode without Admin Rights!"))
 							FileWrite($hLogs[$AppFailures], _NowCalc() & " - " & "Europe Mode UAC Elevation Attempt Failed!" & @CRLF)
 							Exit
 						Case Not RegRead("HKLM\SYSTEM\CurrentControlSet\Services\UCPD", "Start") = 4
 							ContinueCase
 						Case Not RegRead("HKLM\SYSTEM\CurrentControlSet\Services\UCPD", "FeatureV2") = 2
 							If MsgBox($MB_YESNO + $MB_ICONWARNING + $MB_TOPMOST, _
-								"Reboot Required", _
-								"A Reboot/Restart is required to disable User Choice Protection Driver (UCPD), would you like to do so now?") = $IDYES Then
+								_Translate($aMUI[1], "Reboot Required"), _
+								_Translate($aMUI[1], "A Reboot/Restart is required to disable User Choice Protection Driver (UCPD), would you like to do so now?")) = $IDYES Then
 								RegWrite("HKLM\SYSTEM\CurrentControlSet\Services\UCPD", "Start", "REG_DWORD", 4)
 								RegWrite("HKLM\SYSTEM\CurrentControlSet\Services\UCPD", "FeatureV2", "REG_DWORD", 4)
 								Shutdown($SD_REBOOT)
@@ -323,8 +323,8 @@ Func ProcessCMDLine()
 							_ArrayDelete($CmdLine, 1)
 						Case Else
 							MsgBox(0, _
-								"Invalid", _
-								'Invalid file - "' & $CmdLine[2] & @CRLF)
+								_Translate($aMUI[1], "Invalid"), _
+								_Translate($aMUI[1], 'Invalid file - "') & $CmdLine[2] & @CRLF)
 							Exit 87 ; ERROR_INVALID_PARAMETER
 					EndSelect
 				#cs
@@ -365,8 +365,8 @@ Func ProcessCMDLine()
 					FileWrite($hLogs[$PEBIAT], _NowCalc() & " - " & "Unexpected Commandline: " & _ArrayToString($CmdLine) & @CRLF)
 					If @Compiled Then ; support for running non-compiled script - mLipok
 						MsgBox(0, _
-							"Invalid", _
-							'Invalid parameter - "' & $CmdLine[1] & '".' & @CRLF)
+							_Translate($aMUI[1], "Invalid"), _
+							_Translate($aMUI[1], 'Invalid parameter - "') & $CmdLine[1] & '".' & @CRLF)
 						Exit 87 ; ERROR_INVALID_PARAMETER
 					EndIf
 			EndSwitch
@@ -396,8 +396,8 @@ Func ProcessCMDLine()
 						ShellExecute(@ScriptFullPath, $sCMDLine, @ScriptDir, "RunAs")
 						If @error Then
 							If Not $bSilent Then MsgBox($MB_ICONWARNING+$MB_OK, _
-								"Existing Active Mode Install", _
-								"Unable to update an existing Active Mode install without Admin Rights! The installer will continue however.")
+								_Translate($aMUI[1], "Existing Active Mode Install"), _
+								_Translate($aMUI[1], "Unable to update an existing Active Mode install without Admin Rights! The installer will continue however."))
 							ContinueCase
 						Else
 							Exit
@@ -422,8 +422,8 @@ Func ProcessCMDLine()
 				ShellExecute(@ScriptFullPath, $sCMDLine, @ScriptDir, "RunAs")
 				If @error Then
 					If Not $bSilent Then MsgBox($MB_ICONWARNING+$MB_OK, _
-						"Existing Active Mode Install", _
-						"Unable to update an existing Active Mode install without Admin Rights! The installer will continue however.")
+						_Translate($aMUI[1], "Existing Active Mode Install"), _
+						_Translate($aMUI[1], "Unable to update an existing Active Mode install without Admin Rights! The installer will continue however."))
 					ContinueCase
 				Else
 					Exit
@@ -451,11 +451,11 @@ Func ReactiveMode($bHide = False)
 	TrayCreateItem($sVersion)
 	TrayItemSetState(-1, $TRAY_DISABLE)
 	TrayCreateItem("")
-	Local $hSettings = TrayCreateItem("Settings")
-	Local $hDonate = TrayCreateItem("Donate")
+	Local $hSettings = TrayCreateItem(_Translate($aMUI[1], "Settings"))
+	Local $hDonate = TrayCreateItem(_Translate($aMUI[1], "Donate"))
 	TrayCreateItem("")
-	Local $hUpdate = TrayCreateItem("Check for Updates")
-	Local $hExit = TrayCreateItem("Exit")
+	Local $hUpdate = TrayCreateItem(_Translate($aMUI[1], "Check for Updates"))
+	Local $hExit = TrayCreateItem(_Translate($aMUI[1], "Exit"))
 
 	If $bHide Then TraySetState($TRAY_ICONSTATE_HIDE)
 
@@ -552,8 +552,8 @@ Func RunArchCheck($bSilent = False)
 	If @Compiled And $bIsWOW64 Then
 		If Not $bSilent Then
 			MsgBox($MB_ICONERROR+$MB_OK, _
-				"Wrong Version", _
-				"The 64-bit Version of MSEdgeRedirect must be used with 64-bit Windows!")
+				_Translate($aMUI[1], "Wrong Version"), _
+				_Translate($aMUI[1], "The 64-bit Version of MSEdgeRedirect must be used with 64-bit Windows!"))
 		EndIf
 		FileWrite($hLogs[$AppFailures], _NowCalc() & " - " & "32 Bit Version on 64 Bit System. EXITING!" & @CRLF)
 		For $iLoop = 0 To UBound($hLogs) - 1
@@ -579,8 +579,8 @@ Func RunHTTPCheck($bSilent = False)
 		If $aDefaults[$hHTTP] = $aDefaults[$hMSEdge] Or $aDefaults[$hHTTPS] = $aDefaults[$hMSEdge] Then
 			If Not $bSilent Then
 				MsgBox($MB_ICONERROR+$MB_OK, _
-					"Edge Set As Default", _
-					"You must set a different Default Browser to use MSEdgeRedirect! Once this is corrected, please relaunch MSEdgeRedirect.")
+					_Translate($aMUI[1], "Edge Set As Default"), _
+					_Translate($aMUI[1], "You must set a different Default Browser to use MSEdgeRedirect! Once this is corrected, please relaunch MSEdgeRedirect."))
 			EndIf
 			FileWrite($hLogs[$AppFailures], _NowCalc() & " - " & "Found same MS Edge for both default browser and microsoft-edge handling, EXITING!" & @CRLF)
 			For $iLoop = 0 To UBound($hLogs) - 1
